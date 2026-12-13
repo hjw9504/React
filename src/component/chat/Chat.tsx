@@ -14,6 +14,23 @@ interface ChattingDto {
   member_id?: string;
   user_id?: string;
   time?: string;
+  date?: string; // YYYY-MM-DD (날짜 구분용)
+}
+
+function getDateLabel(dateStr: string): string {
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+
+  const fmt = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  if (dateStr === fmt(today)) return "오늘";
+  if (dateStr === fmt(yesterday)) return "어제";
+
+  const d = new Date(dateStr);
+  const days = ["일", "월", "화", "수", "목", "금", "토"];
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
 }
 
 interface ChatHistoryItem {
@@ -95,6 +112,8 @@ const Chat = () => {
             timeZone: "Asia/Seoul",
           }
         );
+        const d = new Date(item.register_time + "Z");
+        const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
         return {
           type: isSystem ? "ENTER" : "TALK",
           sender: item.user_id || item.sender,
@@ -102,6 +121,7 @@ const Chat = () => {
           user_id: item.user_id || item.sender,
           message: item.message,
           time,
+          date,
         };
       });
     } catch {
@@ -191,10 +211,9 @@ const Chat = () => {
       `/sub/chat/room/${room.room_id}`,
       (frame) => {
         const msg: ChattingDto = JSON.parse(frame.body);
-        msg.time = new Date().toLocaleTimeString("ko-KR", {
-          hour: "2-digit",
-          minute: "2-digit",
-        });
+        const now = new Date();
+        msg.time = now.toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit"});
+        msg.date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
         setMessages((prev) => [...prev, msg]);
       }
     );
@@ -358,31 +377,45 @@ const Chat = () => {
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-1 bg-gray-50 dark:bg-gray-950">
         {messages.map((msg, idx) => {
           const prevMsg = messages[idx - 1];
+          const showDateSep = msg.date && msg.date !== prevMsg?.date;
           const isSameSender =
             !isSystemMessage(msg) &&
             prevMsg &&
             !isSystemMessage(prevMsg) &&
-            prevMsg.sender === msg.sender;
+            prevMsg.sender === msg.sender &&
+            !showDateSep;
           const isLast =
             idx === messages.length - 1 ||
             messages[idx + 1]?.sender !== msg.sender ||
             isSystemMessage(messages[idx + 1]);
 
+          const dateSepJsx = showDateSep && msg.date ? (
+            <div className="flex justify-center my-4">
+              <span className="text-xs text-gray-400 dark:text-gray-500 bg-white dark:bg-gray-800 px-3 py-1 rounded-full border border-gray-100 dark:border-gray-700 shadow-sm whitespace-nowrap">
+                {getDateLabel(msg.date)}
+              </span>
+            </div>
+          ) : null;
+
           if (isSystemMessage(msg)) {
-            if (!msg.message) return null;
+            if (!msg.message) return dateSepJsx ? <div key={idx}>{dateSepJsx}</div> : null;
             return (
-              <div key={idx} className="flex justify-center my-2">
-                <span className="text-xs text-gray-400 dark:text-gray-500 bg-white dark:bg-gray-800 px-4 py-1.5 rounded-full shadow-sm border border-gray-100 dark:border-gray-700">
-                  {msg.message}
-                </span>
+              <div key={idx}>
+                {dateSepJsx}
+                <div className="flex justify-center my-2">
+                  <span className="text-xs text-gray-400 dark:text-gray-500 bg-white dark:bg-gray-800 px-4 py-1.5 rounded-full shadow-sm border border-gray-100 dark:border-gray-700">
+                    {msg.message}
+                  </span>
+                </div>
               </div>
             );
           }
 
           if (isMyMessage(msg)) {
             return (
+              <div key={idx}>
+                {dateSepJsx}
               <div
-                key={idx}
                 className={`flex justify-end items-end gap-1.5 ${
                   isSameSender ? "mt-0.5" : "mt-3"
                 }`}
@@ -403,12 +436,14 @@ const Chat = () => {
                   {msg.message}
                 </div>
               </div>
+              </div>
             );
           }
 
           return (
+            <div key={idx}>
+              {dateSepJsx}
             <div
-              key={idx}
               className={`flex items-end gap-2 ${
                 isSameSender ? "mt-0.5" : "mt-3"
               }`}
@@ -445,6 +480,7 @@ const Chat = () => {
                   )}
                 </div>
               </div>
+            </div>
             </div>
           );
         })}

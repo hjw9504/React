@@ -4,7 +4,34 @@ import cookie from "react-cookies";
 interface Message {
   role: "user" | "ai";
   text: string;
+  timestamp: Date;
 }
+
+function getDateLabel(date: Date): string {
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+
+  const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  if (isSameDay(date, today)) return "오늘";
+  if (isSameDay(date, yesterday)) return "어제";
+
+  const days = ["일", "월", "화", "수", "목", "금", "토"];
+  return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 (${days[date.getDay()]})`;
+}
+
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
 
 function SparkleIcon({className}: {className?: string}) {
   return (
@@ -29,6 +56,7 @@ export default function AiChat() {
     {
       role: "ai",
       text: "안녕하세요! 저는 JUNGS AI입니다 ✨\n무엇이든 편하게 물어보세요!",
+      timestamp: new Date(),
     },
   ]);
   const [input, setInput] = useState("");
@@ -48,7 +76,7 @@ export default function AiChat() {
     const text = input.trim();
     if (!text || loading) return;
 
-    setMessages((prev) => [...prev, {role: "user", text}]);
+    setMessages((prev) => [...prev, {role: "user", text, timestamp: new Date()}]);
     setInput("");
     setLoading(true);
 
@@ -65,11 +93,11 @@ export default function AiChat() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const reply = data.result_data ?? data.message ?? "응답을 받지 못했어요.";
-      setMessages((prev) => [...prev, {role: "ai", text: reply}]);
+      setMessages((prev) => [...prev, {role: "ai", text: reply, timestamp: new Date()}]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        {role: "ai", text: "오류가 발생했어요. 다시 시도해주세요."},
+        {role: "ai", text: "오류가 발생했어요. 다시 시도해주세요.", timestamp: new Date()},
       ]);
     } finally {
       setLoading(false);
@@ -159,49 +187,59 @@ export default function AiChat() {
               scrollbarColor: "rgba(251,146,60,0.2) transparent",
             }}
           >
-            {messages.map((msg, i) => (
-              <div
-                key={i}
-                className={`flex items-end gap-2 ${
-                  msg.role === "user" ? "justify-end" : "justify-start"
-                }`}
-              >
-                {msg.role === "ai" && (
-                  <div
-                    className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center"
-                    style={{
-                      background: "linear-gradient(135deg, #c2601e, #b84060)",
-                      boxShadow: "none",
-                    }}
-                  >
-                    <SparkleIcon className="w-3.5 h-3.5 text-white/80" />
-                  </div>
-                )}
-                <div
-                  className={`max-w-[75%] px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap
-                    ${
-                      msg.role === "user"
-                        ? "rounded-2xl rounded-br-sm"
-                        : "rounded-2xl rounded-bl-sm"
-                    }`}
-                  style={
-                    msg.role === "user"
-                      ? {
-                          background:
-                            "linear-gradient(135deg, #c2601e, #a83050)",
-                          color: "rgba(255,255,255,0.92)",
-                        }
-                      : {
+            {messages.map((msg, i) => {
+              const prev = messages[i - 1];
+              const showDateSep = !prev || !isSameDay(prev.timestamp, msg.timestamp);
+
+              return (
+                <div key={i}>
+                  {/* 날짜 구분선 */}
+                  {showDateSep && (
+                    <div className="flex items-center gap-3 my-3">
+                      <div className="flex-1 h-px" style={{background: "rgba(255,255,255,0.08)"}} />
+                      <span
+                        className="text-[11px] px-3 py-0.5 rounded-full font-medium"
+                        style={{
+                          color: "rgba(255,255,255,0.35)",
                           background: "rgba(255,255,255,0.05)",
                           border: "1px solid rgba(255,255,255,0.08)",
-                          color: "rgba(255,255,255,0.75)",
-                        }
-                  }
-                >
-                  {msg.text}
+                        }}
+                      >
+                        {getDateLabel(msg.timestamp)}
+                      </span>
+                      <div className="flex-1 h-px" style={{background: "rgba(255,255,255,0.08)"}} />
+                    </div>
+                  )}
+
+                  {/* 메시지 */}
+                  <div
+                    className={`flex items-end gap-2 ${
+                      msg.role === "user" ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    {msg.role === "ai" && (
+                      <div
+                        className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center"
+                        style={{background: "linear-gradient(135deg, #c2601e, #b84060)", boxShadow: "none"}}
+                      >
+                        <SparkleIcon className="w-3.5 h-3.5 text-white/80" />
+                      </div>
+                    )}
+                    <div
+                      className={`max-w-[75%] px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap
+                        ${msg.role === "user" ? "rounded-2xl rounded-br-sm" : "rounded-2xl rounded-bl-sm"}`}
+                      style={
+                        msg.role === "user"
+                          ? {background: "linear-gradient(135deg, #c2601e, #a83050)", color: "rgba(255,255,255,0.92)"}
+                          : {background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.75)"}
+                      }
+                    >
+                      {msg.text}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {/* 로딩 */}
             {loading && (
