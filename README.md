@@ -51,7 +51,13 @@ npm run build
 npm run deploy
 ```
 
-AWS EC2 서버의 `/var/www/html/`에 SCP로 업로드됩니다.
+빌드 후 `rsync`로 `build/`의 내용을 서버의 `/var/www/html/`에 반영합니다.
+`/var/www/html/jungs-study`와 그 하위 파일은 업데이트 및 삭제 대상에서 제외합니다.
+**주의** — `--delete`는 그 외에 `build/`에 없는 파일과 디렉터리를 모두 삭제합니다.
+이전 빌드의 JS와 CSS뿐 아니라 서버에만 있는 숨김 파일과 디렉터리도 삭제됩니다.
+
+로컬과 서버에 `rsync`가 필요합니다. SSH 키는 `~/.ssh/id_ed25519`를 사용하며,
+서버 계정은 비밀번호 입력 없이 `sudo -n rsync`를 실행할 수 있어야 합니다.
 
 ## 프로젝트 구조
 

@@ -1,40 +1,34 @@
 import React from "react";
-import {useNavigate} from "react-router-dom";
+import {HomeIcon} from "@heroicons/react/24/outline";
+import {Link} from "react-router-dom";
+import lostGhost from "./lost-ghost.svg";
 
 export default function NotFoundPage(): JSX.Element {
-  const navigate = useNavigate();
-
-  const goToMain = () => navigate("/");
-
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-6 py-24">
-      <div className="w-full max-w-2xl bg-white rounded-xl shadow-lg p-10 text-center">
-        <p className="text-base font-semibold text-indigo-600">404</p>
-
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-          찾을 수 없는 페이지예요
-        </h1>
-
-        <p className="mt-4 text-base leading-7 text-gray-600">
-          죄송해요. 요청하신 페이지를 찾을 수 없습니다.
-          <br />
-          주소를 다시 확인하시거나, 아래 버튼을 눌러 홈으로 이동해주세요.
-        </p>
-
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            onClick={goToMain}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-gradient-to-r from-rose-300 to-orange-300
-                       hover:from-rose-400 hover:to-orange-400 text-white font-semibold shadow-md transition"
-          >
-            홈으로 돌아가기
-          </button>
-        </div>
-
-        <div className="mt-6 text-sm text-gray-500">
-          <p>혹시 도움이 필요하시면 언제든지 문의 주세요.</p>
-        </div>
-      </div>
-    </div>
+    <main className="flex min-h-screen min-h-[100svh] flex-col items-center justify-center bg-gradient-to-br from-rose-50 via-white to-orange-50 px-5 py-10 text-center dark:from-gray-900 dark:via-gray-900 dark:to-stone-900">
+      <img
+        src={lostGhost}
+        alt=""
+        width="600"
+        height="300"
+        className="w-full max-w-xl"
+      />
+      <h1 className="mt-3 text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:mt-6 sm:text-4xl">
+        <span className="sr-only">404 오류 </span>
+        페이지를 찾을 수 없어요
+      </h1>
+      <p className="mt-4 text-sm leading-6 text-gray-600 dark:text-gray-300 sm:text-base sm:leading-7">
+        주소가 잘못되었거나 페이지가 이동했어요.
+        <br />
+        입력한 주소를 다시 확인해 주세요.
+      </p>
+      <Link
+        to="/"
+        className="mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-600 to-orange-700 px-7 py-3.5 font-semibold text-white shadow-lg shadow-rose-500/20 transition hover:shadow-rose-500/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500 motion-safe:hover:-translate-y-1"
+      >
+        <HomeIcon aria-hidden="true" className="h-5 w-5" />
+        홈으로 돌아가기
+      </Link>
+    </main>
   );
 }

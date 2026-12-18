@@ -56,13 +56,13 @@ const Headers = () => {
   };
 
   const logout = () => {
-    cookie.remove("accessToken");
-    cookie.remove("refreshToken");
-    cookie.remove("name");
-    cookie.remove("memberId");
-    cookie.remove("role");
-    cookie.remove("userId");
-    window.location.href = "/login";
+    cookie.remove("accessToken", { path: "/" });
+    cookie.remove("refreshToken", { path: "/" });
+    cookie.remove("name", { path: "/" });
+    cookie.remove("memberId", { path: "/" });
+    cookie.remove("role", { path: "/" });
+    cookie.remove("userId", { path: "/" });
+    window.location.href = "/sns/login";
   };
 
   return (

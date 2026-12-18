@@ -47,7 +47,7 @@ const router = createBrowserRouter([
   {path: "/idp/result", element: <IdpResult />},
   {path: "/api/idp/result", element: <IdpResult />},
   {path: "/*", element: <Error />},
-]);
+], { basename: "/sns" });
 
 function App() {
   return <RouterProvider router={router} />;

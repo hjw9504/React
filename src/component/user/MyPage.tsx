@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useRef, useState} from "react";
 import cookie from "react-cookies";
 import {useLoaderData, useNavigate, Link} from "react-router-dom";
 import Headers from "../utils/HeadersNew";
@@ -89,9 +89,7 @@ export default function MyPage() {
         .map((f) => f.follow_member_id)
     )
   );
-  const [likedPostIds, setLikedPostIds] = useState<Set<number>>(
-    new Set(initialPosts.filter((p) => p.member.like_true).map((p) => p.id))
-  );
+  const pendingLikes = useRef(new Set<number>());
   const [followLoadingId, setFollowLoadingId] = useState<string | null>(null);
   const [menuPostId, setMenuPostId] = useState<number | null>(null);
   const [deleteModalId, setDeleteModalId] = useState<number | null>(null);
@@ -142,9 +140,12 @@ export default function MyPage() {
     }
   };
 
-  const handleLikes = async (e: React.MouseEvent, postId: number) => {
+  const handleLikes = async (e: React.MouseEvent, post: Post) => {
     e.stopPropagation();
-    const isLiked = likedPostIds.has(postId);
+    const postId = post.id;
+    if (pendingLikes.current.has(postId)) return;
+    pendingLikes.current.add(postId);
+    const isLiked = post.member.like_true;
     const url = isLiked
       ? `/api/posting/likes/d/${postId}`
       : `/api/posting/likes/i/${postId}`;
@@ -158,25 +159,17 @@ export default function MyPage() {
         },
       });
       const result = await res.json();
-      if (result.error_code === 0) {
-        if (isLiked) {
-          setLikedPostIds((prev) => {
-            const next = new Set(prev);
-            next.delete(postId);
-            return next;
-          });
-          setPosts((prev) =>
-            prev.map((p) => (p.id === postId ? {...p, likes: p.likes - 1} : p))
-          );
-        } else {
-          setLikedPostIds((prev) => new Set(prev).add(postId));
-          setPosts((prev) =>
-            prev.map((p) => (p.id === postId ? {...p, likes: p.likes + 1} : p))
-          );
-        }
+      if (res.ok && result.error_code === 0) {
+        setPosts((prev) => prev.map((p) => p.id === postId ? {
+          ...p,
+          likes: p.likes + (isLiked ? -1 : 1),
+          member: {...p.member, like_true: !isLiked},
+        } : p));
       }
     } catch (err) {
       console.error("handleLikes error:", err);
+    } finally {
+      pendingLikes.current.delete(postId);
     }
   };
 
@@ -274,18 +267,22 @@ export default function MyPage() {
                 <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
                   <div className="flex items-center gap-3">
                     <button
-                      onClick={(e) => handleLikes(e, post.id)}
-                      className="flex items-center gap-1 transition-colors duration-200"
+                      type="button"
+                      aria-label="좋아요"
+                      aria-pressed={post.member.like_true}
+                      onClick={(e) => handleLikes(e, post)}
+                      className="flex items-center gap-1 [-webkit-tap-highlight-color:transparent]"
                     >
-                      <span
-                        className={
-                          likedPostIds.has(post.id)
-                            ? "text-rose-500"
-                            : "text-gray-400 dark:text-gray-500"
-                        }
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className={`w-4 h-4 ${post.member.like_true ? "text-rose-500" : "text-gray-400 dark:text-gray-500"}`}
+                        stroke="currentColor"
+                        fill={post.member.like_true ? "currentColor" : "none"}
+                        strokeWidth={1.8}
                       >
-                        {likedPostIds.has(post.id) ? "❤️" : "🤍"}
-                      </span>
+                        <path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12Z" />
+                      </svg>
                       <span className="text-gray-500 dark:text-gray-400">
                         {post.likes} Likes
                       </span>

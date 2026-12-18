@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
 import cookie from "react-cookies";
+import {getIdpRedirect, takeIdpRedirect} from "../../utils/idpRedirect";
 
 export default function IdpResult() {
   const navigate = useNavigate();
@@ -16,20 +17,20 @@ export default function IdpResult() {
     const params = new URLSearchParams(window.location.search);
     const idpToken = params.get("idp_token");
     const idpType = params.get("idp_type");
-    const accessToken =
-      params.get("access_token") || cookie.load("accessToken") || "";
+    const redirect = params.get("redirect");
 
     if (!idpToken || !idpType) {
       navigate("/login");
       return;
     }
 
-    handleIdpLogin(idpToken, idpType);
+    handleIdpLogin(idpToken, idpType, takeIdpRedirect(idpType, redirect));
   }, []);
 
   const handleIdpLogin = async (
     idp_token: string,
     idpType: string,
+    redirect: string | null,
   ) => {
     const body = JSON.stringify({idpType, idp_token});
     const headers: Record<string, string> = {
@@ -45,11 +46,16 @@ export default function IdpResult() {
       });
       const checkData = await checkRes.json();
 
-      // 2. 미가입이면 약관 동의 페이지로 이동
+      // 2. 미가입이면 약관 동의 페이지로 이동 (jungs-study 경유 시 에러 처리)
       if (checkData.result_data === false) {
+        if (redirect === "/") {
+          setStatus("연결된 계정이 없습니다. 기존 계정으로 로그인해 주세요.");
+          setTimeout(() => { window.location.href = getIdpRedirect(redirect); }, 2000);
+          return;
+        }
         sessionStorage.setItem(
           "idp_pending",
-          JSON.stringify({idp_token, idpType})
+          JSON.stringify({idp_token, idpType, redirect})
         );
         navigate("/terms?from=idp");
         return;
@@ -72,7 +78,7 @@ export default function IdpResult() {
         setCookie("memberId", user.member_id);
         setCookie("role", user.role);
         setCookie("userId", user.user_id);
-        window.location.href = "/mypage";
+        window.location.href = getIdpRedirect(redirect);
       } else {
         setStatus("로그인에 실패했습니다.");
         setTimeout(() => navigate("/login"), 2000);

@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {useNavigate, useSearchParams} from "react-router-dom";
 import cookie from "react-cookies";
+import {getIdpRedirect} from "../../utils/idpRedirect";
 
 type Step = "terms" | "profile";
 
@@ -74,7 +75,7 @@ export default function Terms() {
       navigate("/login");
       return;
     }
-    const {idp_token, idpType} = JSON.parse(stored);
+    const {idp_token, idpType, redirect} = JSON.parse(stored);
     setIsProcessing(true);
     setProfileError("");
 
@@ -103,7 +104,7 @@ export default function Terms() {
         setCookie("role", user.role);
         setCookie("userId", user.user_id);
         sessionStorage.removeItem("idp_pending");
-        window.location.href = "/mypage";
+        window.location.href = getIdpRedirect(redirect);
       } else {
         setProfileError("회원가입에 실패했습니다. 다시 시도해주세요.");
         setIsProcessing(false);

@@ -1,17 +1,25 @@
 import {useEffect, useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {Link, useSearchParams} from "react-router-dom";
 import cookie from "react-cookies";
+import {getIdpRedirect, rememberIdpRedirect} from "../../utils/idpRedirect";
 
 export default function Login() {
   const [userId, setUserId] = useState("");
   const [userPw, setUserPw] = useState("");
   const [isLoginFail, setIsLoginFail] = useState(false);
-  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const redirect = params.get("redirect");
+
+  const startIdpLogin = (provider: string) => {
+    rememberIdpRedirect(provider, redirect);
+    const redirectUri = encodeURIComponent(window.location.origin);
+    window.location.href = `${process.env.REACT_APP_AUTH_SERVER}/oauth/${provider}?redirectUri=${redirectUri}`;
+  };
 
   useEffect(() => {
     const accessToken = cookie.load("accessToken");
     if (accessToken !== undefined) {
-      navigate("/mypage");
+      window.location.replace(getIdpRedirect(redirect));
     }
 
     const timer = setTimeout(() => {
@@ -20,7 +28,7 @@ export default function Login() {
     return () => {
       clearTimeout(timer);
     };
-  }, [isLoginFail]);
+  }, [isLoginFail, redirect]);
 
   const onHandleData = (response: any) => {
     setCookie("accessToken", response["access_token"]);
@@ -29,7 +37,7 @@ export default function Login() {
     setCookie("memberId", response["member_id"]);
     setCookie("role", response["role"]);
     setCookie("userId", response["user_id"]);
-    navigate("/mypage");
+    window.location.replace(getIdpRedirect(redirect));
   };
 
   const setCookie = (cookieName: string, cookieValue: String) => {
@@ -139,12 +147,7 @@ export default function Login() {
           {/* 카카오 */}
           <div className="flex flex-col items-center gap-1.5">
             <button
-              onClick={() => {
-                const redirectUri = `${window.location.protocol}//${
-                  window.location.hostname
-                }${window.location.port ? `:${window.location.port}` : ""}`;
-                window.location.href = `${process.env.REACT_APP_AUTH_SERVER}/oauth/kakao?redirectUri=${redirectUri}`;
-              }}
+              onClick={() => startIdpLogin("kakao")}
               className="flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
               style={{
                 backgroundColor: "#FEE500",
@@ -171,12 +174,7 @@ export default function Login() {
           {/* 네이버 */}
           <div className="flex flex-col items-center gap-1.5">
             <button
-              onClick={() => {
-                const redirectUri = `${window.location.protocol}//${
-                  window.location.hostname
-                }${window.location.port ? `:${window.location.port}` : ""}`;
-                window.location.href = `${process.env.REACT_APP_AUTH_SERVER}/oauth/naver?redirectUri=${redirectUri}`;
-              }}
+              onClick={() => startIdpLogin("naver")}
               className="flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
               style={{
                 backgroundColor: "#03C75A",
@@ -203,12 +201,7 @@ export default function Login() {
           {/* 구글 */}
           <div className="flex flex-col items-center gap-1.5">
             <button
-              onClick={() => {
-                const redirectUri = `${window.location.protocol}//${
-                  window.location.hostname
-                }${window.location.port ? `:${window.location.port}` : ""}`;
-                window.location.href = `${process.env.REACT_APP_AUTH_SERVER}/oauth/google?redirectUri=${redirectUri}`;
-              }}
+              onClick={() => startIdpLogin("google")}
               className="flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
               style={{
                 backgroundColor: "#ffffff",

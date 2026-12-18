@@ -34,7 +34,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "deploy": "npm run build && tar -cvf build.tar ./build && scp -i ../../Desktop/aws-key.pem build.tar ubuntu@64.176.241.143:/home/ubuntu/ && ssh -i ../../Desktop/aws-key.pem ubuntu@64.176.241.143 'sudo rm -rf /var/www/html/* && tar -xvf /home/ubuntu/build.tar -C /home/ubuntu/ && sudo cp -r /home/ubuntu/build/* /var/www/html/ && sudo chmod -R 755 /var/www/html'"
+    "deploy": "PUBLIC_URL=/sns npm run build && tar -cvf build.tar ./build && scp -i $HOME/.ssh/id_ed25519 build.tar linuxuser@64.176.241.143:/home/linuxuser/ && ssh -i $HOME/.ssh/id_ed25519 linuxuser@64.176.241.143 'sudo mkdir -p /var/www/html/sns && sudo rm -rf /var/www/html/sns/* && tar -xvf /home/linuxuser/build.tar -C /home/linuxuser/ && sudo cp -r /home/linuxuser/build/* /var/www/html/sns/ && sudo chmod -R 755 /var/www/html/sns'"
   },
   "eslintConfig": {
     "extends": [
