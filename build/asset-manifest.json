@@ -1,14 +1,16 @@
 {
   "files": {
-    "main.css": "/sns/static/css/main.4cb6ac3d.css",
-    "main.js": "/sns/static/js/main.20b50348.js",
+    "main.css": "/sns/static/css/main.186df9b3.css",
+    "main.js": "/sns/static/js/main.ab42d623.js",
+    "static/media/google.png": "/sns/static/media/google.ef7c9e1974e701a0b7b7.png",
     "static/media/lost-ghost.svg": "/sns/static/media/lost-ghost.c852602dd0c5174f1e79ef9e8ea6822d.svg",
     "index.html": "/sns/index.html",
-    "main.4cb6ac3d.css.map": "/sns/static/css/main.4cb6ac3d.css.map",
-    "main.20b50348.js.map": "/sns/static/js/main.20b50348.js.map"
+    "static/media/kakao.svg": "/sns/static/media/kakao.15a7e53200434453b1745c72ba42ea4a.svg",
+    "main.186df9b3.css.map": "/sns/static/css/main.186df9b3.css.map",
+    "main.ab42d623.js.map": "/sns/static/js/main.ab42d623.js.map"
   },
   "entrypoints": [
-    "static/css/main.4cb6ac3d.css",
-    "static/js/main.20b50348.js"
+    "static/css/main.186df9b3.css",
+    "static/js/main.ab42d623.js"
   ]
 }
