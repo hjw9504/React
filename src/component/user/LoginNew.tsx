@@ -2,6 +2,15 @@ import {useEffect, useState} from "react";
 import {Link, useSearchParams} from "react-router-dom";
 import cookie from "react-cookies";
 import {getIdpRedirect, rememberIdpRedirect} from "../../utils/idpRedirect";
+import kakaoIcon from "../../assets/providers/kakao.svg";
+import naverIcon from "../../assets/providers/naver.png";
+import googleIcon from "../../assets/providers/google.png";
+
+const providers = [
+  {id: "kakao", name: "카카오", icon: kakaoIcon},
+  {id: "naver", name: "네이버", icon: naverIcon},
+  {id: "google", name: "구글", icon: googleIcon},
+];
 
 export default function Login() {
   const [userId, setUserId] = useState("");
@@ -198,95 +207,20 @@ export default function Login() {
 
           {/* 소셜 로그인 */}
           <div className="flex justify-center gap-5">
-            {/* 카카오 */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                onClick={() => startIdpLogin("kakao")}
-                className="flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 shadow-md"
-                style={{
-                  backgroundColor: "#FEE500",
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "50%",
-                }}
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="#000000"
-                  xmlns="http://www.w3.org/2000/svg"
+            {providers.map(({id, name, icon}) => (
+              <div key={id} className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={`${name}로 로그인`}
+                  title={`${name}로 로그인`}
+                  onClick={() => startIdpLogin(id)}
+                  className="rounded-full shadow-md transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500"
                 >
-                  <path d="M12 3C6.477 3 2 6.597 2 11c0 2.775 1.638 5.206 4.1 6.652l-.9 3.568a.3.3 0 0 0 .462.322l4.347-2.903C10.63 18.877 11.307 19 12 19c5.523 0 10-3.597 10-8S17.523 3 12 3z" />
-                </svg>
-              </button>
-              <span className="text-xs text-gray-400 font-medium">카카오</span>
-            </div>
-
-            {/* 네이버 */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                onClick={() => startIdpLogin("naver")}
-                className="flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 shadow-md"
-                style={{
-                  backgroundColor: "#03C75A",
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "50%",
-                }}
-              >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="#ffffff"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M16.273 12.845L7.376 0H0v24h7.727V11.155L16.624 24H24V0h-7.727z" />
-                </svg>
-              </button>
-              <span className="text-xs text-gray-400 font-medium">네이버</span>
-            </div>
-
-            {/* 구글 */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                onClick={() => startIdpLogin("google")}
-                className="flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 shadow-md"
-                style={{
-                  backgroundColor: "#ffffff",
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "50%",
-                  border: "1.5px solid #e5e7eb",
-                }}
-              >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    fill="#4285F4"
-                  />
-                  <path
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    fill="#34A853"
-                  />
-                  <path
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-                    fill="#FBBC05"
-                  />
-                  <path
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                    fill="#EA4335"
-                  />
-                </svg>
-              </button>
-              <span className="text-xs text-gray-400 font-medium">구글</span>
-            </div>
+                  <img src={icon} alt="" width="48" height="48" />
+                </button>
+                <span className="text-xs text-gray-400 font-medium">{name}</span>
+              </div>
+            ))}
           </div>
         </div>
 
