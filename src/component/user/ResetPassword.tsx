@@ -29,7 +29,7 @@ export default function ResetPassword() {
       alert("비밀번호를 업데이트해주세요!");
     } else {
       setUserId("");
-      alert("ID를 찾을 수 없습니다!");
+      alert("존재하지 않는 ID입니다!");
     }
   };
 

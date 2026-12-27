@@ -1,14 +1,14 @@
 {
   "files": {
-    "main.css": "/sns/static/css/main.ab391456.css",
-    "main.js": "/sns/static/js/main.81584066.js",
+    "main.css": "/sns/static/css/main.4cb6ac3d.css",
+    "main.js": "/sns/static/js/main.20b50348.js",
     "static/media/lost-ghost.svg": "/sns/static/media/lost-ghost.c852602dd0c5174f1e79ef9e8ea6822d.svg",
     "index.html": "/sns/index.html",
-    "main.ab391456.css.map": "/sns/static/css/main.ab391456.css.map",
-    "main.81584066.js.map": "/sns/static/js/main.81584066.js.map"
+    "main.4cb6ac3d.css.map": "/sns/static/css/main.4cb6ac3d.css.map",
+    "main.20b50348.js.map": "/sns/static/js/main.20b50348.js.map"
   },
   "entrypoints": [
-    "static/css/main.ab391456.css",
-    "static/js/main.81584066.js"
+    "static/css/main.4cb6ac3d.css",
+    "static/js/main.20b50348.js"
   ]
 }
