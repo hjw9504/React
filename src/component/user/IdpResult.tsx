@@ -15,29 +15,46 @@ export default function IdpResult() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const idpToken = params.get("idp_token");
-    const idpType = params.get("idp_type");
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    const state = params.get("state");
+    const idpType = params.get("idp_type")?.toLowerCase();
     const redirect = params.get("redirect");
 
-    if (!idpToken || !idpType) {
+    if (!state?.trim() || state === "null" || params.has("idp_token") ||
+        params.getAll("state").length !== 1 || params.getAll("idp_type").length !== 1 ||
+        !idpType || !["kakao", "naver", "google"].includes(idpType)) {
       navigate("/login");
       return;
     }
 
-    handleIdpLogin(idpToken, idpType, takeIdpRedirect(idpType, redirect));
+    handleIdpLogin(state, idpType, takeIdpRedirect(idpType, redirect));
   }, []);
 
   const handleIdpLogin = async (
-    idp_token: string,
+    state: string,
     idpType: string,
     redirect: string | null,
   ) => {
-    const body = JSON.stringify({idpType, idp_token});
+    const body = JSON.stringify({state, idpType});
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
 
     try {
+      const verification = await fetch(`/api/oauth/token/verify/${idpType}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({state}),
+        cache: "no-store",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+      });
+      const verified = await verification.json();
+      if (!verification.ok || verified.error_code !== 0 ||
+          !verified.result_data?.idp_user_id || verified.result_data.idp_type !== idpType) {
+        throw new Error("간편 로그인 검증에 실패했습니다.");
+      }
+
       // 1. 가입 여부 확인
       const checkRes = await fetch(`/api/oauth/check/idp/register`, {
         method: "POST",
@@ -45,6 +62,9 @@ export default function IdpResult() {
         body,
       });
       const checkData = await checkRes.json();
+      if (!checkRes.ok || checkData.error_code !== 0 || typeof checkData.result_data !== "boolean") {
+        throw new Error("계정 연결 상태를 확인할 수 없습니다.");
+      }
 
       // 2. 미가입이면 약관 동의 페이지로 이동 (jungs-study 경유 시 에러 처리)
       if (checkData.result_data === false) {
@@ -55,7 +75,7 @@ export default function IdpResult() {
         }
         sessionStorage.setItem(
           "idp_pending",
-          JSON.stringify({idp_token, idpType, redirect})
+          JSON.stringify({state, idpType, redirect})
         );
         navigate("/terms?from=idp");
         return;

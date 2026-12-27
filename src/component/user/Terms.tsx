@@ -75,7 +75,12 @@ export default function Terms() {
       navigate("/login");
       return;
     }
-    const {idp_token, idpType, redirect} = JSON.parse(stored);
+    const {state, idpType, redirect} = JSON.parse(stored);
+    if (typeof state !== "string" || !state.trim() || !["kakao", "naver", "google"].includes(idpType)) {
+      sessionStorage.removeItem("idp_pending");
+      navigate("/login");
+      return;
+    }
     setIsProcessing(true);
     setProfileError("");
 
@@ -85,13 +90,13 @@ export default function Terms() {
       await fetch(`/api/user/idp/register`, {
         method: "POST",
         headers,
-        body: JSON.stringify({idpType, idp_token, name: name.trim(), email: email.trim()}),
+        body: JSON.stringify({state, idpType, name: name.trim(), email: email.trim()}),
       });
 
       const loginRes = await fetch(`/api/user/idp/login`, {
         method: "POST",
         headers,
-        body: JSON.stringify({idpType, idp_token}),
+        body: JSON.stringify({state, idpType}),
       });
       const loginData = await loginRes.json();
 
